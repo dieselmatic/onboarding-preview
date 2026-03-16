@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Onboarding Portal Preview | Dieselmatic</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        primary: { DEFAULT: '#f97316', foreground: '#fff' },
+        muted: { DEFAULT: '#f1f5f9', foreground: '#64748b' },
+        foreground: '#0f172a',
+        background: '#ffffff',
+        border: '#e2e8f0',
+      }
+    }
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .animate-spin { animation: spin 1s linear infinite; }
+  .banner { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: white; text-align: center; padding: 0.75rem 1rem; font-size: 0.8rem; }
+  .banner a { color: #fb923c; text-decoration: underline; }
+</style>
+</head>
+<body class="bg-gradient-to-b from-slate-50 to-white min-h-screen">
+
+<!-- Info banner -->
+<div class="banner">
+  This is a <strong>static preview</strong> of the Dieselmatic Partner Onboarding Portal &mdash; built with Claude Chat + Claude Code, ~5 min per prompt.
+  <a href="onboarding-portal-guide.html">Read the full story &rarr;</a>
+</div>
+
+<!-- Top accent line -->
+<div class="h-1 bg-gradient-to-r from-orange-500 via-orange-400 to-amber-400"></div>
+
+<div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 space-y-5">
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- HEADER BAR -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="space-y-4">
+    <!-- Welcome card -->
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden border-0">
+      <div class="h-1.5 bg-gradient-to-r from-orange-500 to-orange-600"></div>
+      <div class="pt-6 pb-6 px-6">
+        <div class="flex flex-col gap-5">
+          <!-- Welcome + launch date -->
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold tracking-tight text-slate-900 mb-1">Welcome, Big Rig Diesel Repair!</h1>
+              <p class="text-sm text-slate-500 leading-relaxed">We're building something great for your shop. Here's where things stand.</p>
+            </div>
+            <div class="text-left sm:text-right shrink-0">
+              <div class="flex items-center gap-1.5 text-sm text-slate-500 sm:justify-end">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke-width="2"/></svg>
+                <span>Estimated Launch</span>
+              </div>
+              <p class="text-xl font-semibold text-slate-900 mt-0.5" id="launchDate"></p>
+              <p class="text-sm font-medium text-orange-500" id="daysLeft"></p>
+            </div>
+          </div>
+
+          <!-- Plan badge + domain -->
+          <div class="flex items-center gap-3 flex-wrap">
+            <span class="inline-flex items-center bg-orange-50 text-orange-700 border border-orange-200 rounded-md px-2.5 py-0.5 text-xs font-medium">Turbo Plan</span>
+            <span class="text-sm text-slate-500 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="2"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" stroke-width="2"/></svg>
+              www.bigrigdiesel.com
+            </span>
+          </div>
+
+          <!-- Services separator -->
+          <div class="h-px bg-slate-200"></div>
+
+          <!-- What we're building -->
+          <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">What we're building for you</p>
+            <div class="flex flex-wrap gap-2">
+              <div class="inline-flex items-center gap-1.5 bg-slate-100 rounded-full px-3 py-1.5 text-sm text-slate-900">
+                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="2"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" stroke-width="2"/></svg>
+                Website
+              </div>
+              <div class="inline-flex items-center gap-1.5 bg-slate-100 rounded-full px-3 py-1.5 text-sm text-slate-900">
+                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" stroke-width="2"/></svg>
+                Google Ads
+              </div>
+              <div class="inline-flex items-center gap-1.5 bg-slate-100 rounded-full px-3 py-1.5 text-sm text-slate-900">
+                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" stroke-width="2"/><path d="M21 21l-4.35-4.35" stroke-width="2"/></svg>
+                SEO
+              </div>
+              <div class="inline-flex items-center gap-1.5 bg-slate-100 rounded-full px-3 py-1.5 text-sm text-slate-900">
+                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" stroke-width="2"/><circle cx="12" cy="10" r="3" stroke-width="2"/></svg>
+                Google Business
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AM Card -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm">
+      <div class="py-4 px-6">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div class="flex items-center gap-3">
+            <div class="h-11 w-11 rounded-full bg-orange-100 flex items-center justify-center ring-2 ring-orange-500/10">
+              <span class="text-orange-600 font-semibold text-sm">SJ</span>
+            </div>
+            <div>
+              <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Your Account Manager</p>
+              <p class="font-semibold text-slate-900">Sarah Johnson</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 sm:ml-auto">
+            <a href="#" class="inline-flex items-center gap-1.5 border border-slate-200 rounded-md px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke-width="2"/><polyline points="22,6 12,13 2,6" stroke-width="2"/></svg>
+              Email
+            </a>
+            <a href="#" class="inline-flex items-center gap-1.5 border border-slate-200 rounded-md px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" stroke-width="2"/></svg>
+              Call
+            </a>
+            <a href="#" class="inline-flex items-center gap-1.5 bg-orange-500 text-white rounded-md px-3 py-1.5 text-xs font-medium hover:bg-orange-600 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke-width="2"/></svg>
+              Book a Call
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- ACTION ITEMS -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="bg-gradient-to-br from-amber-50/80 to-orange-50/40 rounded-xl border border-amber-200 shadow-sm">
+    <div class="px-6 pt-5 pb-3">
+      <div class="flex items-center gap-2.5 text-amber-800">
+        <div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center">
+          <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M7 11l2.5-2.5M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" stroke-width="2"/></svg>
+        </div>
+        <div>
+          <span class="text-base font-semibold">Here's how you can help</span>
+          <span class="text-sm font-normal text-amber-600 ml-2">2 items</span>
+        </div>
+      </div>
+      <p class="text-sm text-amber-700/70 ml-[42px] mt-1">These items help us move faster on your build.</p>
+    </div>
+    <div class="px-6 pb-5 space-y-3">
+      <!-- Action item 1 -->
+      <div class="bg-white border border-amber-100 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+        <div class="flex-1 min-w-0">
+          <p class="font-semibold text-sm text-slate-900">Connect Google Ads account</p>
+          <p class="text-sm text-slate-500 mt-0.5 leading-relaxed">Link your Google Ads account so we can set up your campaigns. This is required before we can build your ads.</p>
+        </div>
+        <button class="shrink-0 inline-flex items-center gap-1.5 border border-amber-200 text-amber-700 rounded-md px-3 py-1.5 text-xs font-medium hover:bg-amber-50 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke-width="2"/></svg>
+          Contact your AM
+        </button>
+      </div>
+      <!-- Action item 2 -->
+      <div class="bg-white border border-amber-100 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+        <div class="flex-1 min-w-0">
+          <p class="font-semibold text-sm text-slate-900">Upload logo and brand assets</p>
+          <p class="text-sm text-slate-500 mt-0.5 leading-relaxed">We need your logo, brand colors, and any photos you'd like us to use on your website and ads.</p>
+        </div>
+        <button class="shrink-0 inline-flex items-center gap-1.5 border border-amber-200 text-amber-700 rounded-md px-3 py-1.5 text-xs font-medium hover:bg-amber-50 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke-width="2"/></svg>
+          Contact your AM
+        </button>
+      </div>
+      <!-- Contact footer -->
+      <div class="bg-white/60 border border-amber-100 rounded-lg p-3 flex items-center gap-3 flex-wrap">
+        <p class="text-xs text-amber-700/80">Questions? Reach out to <span class="font-medium">Sarah Johnson</span></p>
+        <div class="flex items-center gap-2 ml-auto">
+          <span class="text-xs text-amber-700">sarah@dieselmatic.com</span>
+          <span class="text-amber-300">|</span>
+          <span class="text-xs text-amber-700">(555) 123-4567</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- SNEAK PEEK CTA -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="bg-gradient-to-r from-orange-500/[0.04] via-orange-50/30 to-amber-50/20 rounded-xl border border-orange-500/15 shadow-sm overflow-hidden">
+    <div class="py-5 px-6">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div class="flex items-center gap-3 flex-1">
+          <div class="w-10 h-10 rounded-full bg-orange-500/10 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke-width="2"/></svg>
+          </div>
+          <div>
+            <p class="font-semibold text-slate-900">Your website preview is ready!</p>
+            <p class="text-sm text-slate-500">Take a sneak peek at www.bigrigdiesel.com before we go live.</p>
+          </div>
+        </div>
+        <a href="#" class="shrink-0 inline-flex items-center gap-2 bg-orange-500 text-white rounded-md px-4 py-2 text-sm font-medium hover:bg-orange-600 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke-width="2"/></svg>
+          Preview Your Website
+          <svg class="w-3 h-3 ml-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" stroke-width="2"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- PHASE TRACKER -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm">
+    <div class="pt-6 pb-6 px-6">
+      <h2 class="text-base font-semibold text-slate-900 mb-1">Your Onboarding Journey</h2>
+      <p class="text-sm text-slate-500 mb-5">Here's the path from kickoff to launch day.</p>
+
+      <div class="flex items-start justify-between relative">
+        <!-- Background line -->
+        <div class="absolute top-5 left-[12.5%] right-[12.5%] h-[3px] bg-slate-200 rounded-full"></div>
+        <!-- Active line (phase 2 = 25%) -->
+        <div class="absolute top-5 left-[12.5%] h-[3px] bg-orange-500 rounded-full" style="width: 25%"></div>
+
+        <!-- Phase 1: Completed -->
+        <div class="flex flex-col items-center text-center relative z-10 flex-1">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold bg-orange-500 text-white border-2 border-orange-500 shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <p class="mt-3 text-sm font-semibold text-slate-900">Getting Started</p>
+          <p class="mt-1 text-xs max-w-[180px] leading-relaxed text-slate-500/60">We're learning about your business and planning your custom marketing strategy.</p>
+        </div>
+
+        <!-- Phase 2: Current -->
+        <div class="flex flex-col items-center text-center relative z-10 flex-1">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold bg-orange-500 text-white border-2 border-orange-500 shadow-md shadow-orange-500/25 ring-4 ring-orange-500/15">
+            2
+          </div>
+          <p class="mt-3 text-sm font-semibold text-slate-900">Building</p>
+          <p class="mt-1 text-xs max-w-[180px] leading-relaxed text-slate-500">Our team is building your website, writing content, and setting up your campaigns.</p>
+        </div>
+
+        <!-- Phase 3: Future -->
+        <div class="flex flex-col items-center text-center relative z-10 flex-1">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold bg-white border-2 border-slate-200 text-slate-400/50">
+            3
+          </div>
+          <p class="mt-3 text-sm font-semibold text-slate-500/60">Final Review</p>
+          <p class="mt-1 text-xs max-w-[180px] leading-relaxed text-slate-500/40">Everything is coming together. We're doing final quality checks and preparing for launch.</p>
+        </div>
+
+        <!-- Phase 4: Future -->
+        <div class="flex flex-col items-center text-center relative z-10 flex-1">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold bg-white border-2 border-slate-200 text-slate-400/50">
+            4
+          </div>
+          <p class="mt-3 text-sm font-semibold text-slate-500/60">You're Live!</p>
+          <p class="mt-1 text-xs max-w-[180px] leading-relaxed text-slate-500/40">Your marketing is live and working for you. Welcome to the Dieselmatic family!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- SERVICE OVERVIEW ("What You're Getting") -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm">
+    <div class="px-6 pt-5 pb-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-900">What You're Getting</h3>
+        <span class="text-xs font-normal text-slate-500 flex items-center gap-1.5">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="2"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" stroke-width="2"/></svg>
+          www.bigrigdiesel.com
+        </span>
+      </div>
+    </div>
+    <div class="px-6 pb-5">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <!-- Website: In Progress -->
+        <div class="rounded-lg border border-blue-200 bg-blue-50 p-3 text-center">
+          <div class="w-9 h-9 rounded-full mx-auto flex items-center justify-center mb-2 bg-blue-100">
+            <svg class="w-[18px] h-[18px] text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="2"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" stroke-width="2"/></svg>
+          </div>
+          <p class="text-xs font-semibold text-slate-900 mb-0.5">Website</p>
+          <div class="inline-flex items-center gap-1 text-[10px] font-medium text-blue-700">
+            <svg class="w-3 h-3 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-6.219-8.56" stroke-width="2"/></svg>
+            In Progress
+          </div>
+        </div>
+        <!-- Google Ads: Coming Up (hidden in phase 1, shown in phase 2+) -->
+        <div class="rounded-lg border border-gray-100 bg-gray-50/50 p-3 text-center">
+          <div class="w-9 h-9 rounded-full mx-auto flex items-center justify-center mb-2 bg-gray-100">
+            <svg class="w-[18px] h-[18px] text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3" stroke-width="2"/></svg>
+          </div>
+          <p class="text-xs font-semibold text-slate-500 mb-0.5">Google Ads</p>
+          <div class="inline-flex items-center gap-1 text-[10px] font-medium text-gray-400">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="2"/><polyline points="12 6 12 12 16 14" stroke-width="2"/></svg>
+            Coming Up
+          </div>
+        </div>
+        <!-- SEO: Coming Up -->
+        <div class="rounded-lg border border-gray-100 bg-gray-50/50 p-3 text-center">
+          <div class="w-9 h-9 rounded-full mx-auto flex items-center justify-center mb-2 bg-gray-100">
+            <svg class="w-[18px] h-[18px] text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" stroke-width="2"/><path d="M21 21l-4.35-4.35" stroke-width="2"/></svg>
+          </div>
+          <p class="text-xs font-semibold text-slate-500 mb-0.5">SEO</p>
+          <div class="inline-flex items-center gap-1 text-[10px] font-medium text-gray-400">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="2"/><polyline points="12 6 12 12 16 14" stroke-width="2"/></svg>
+            Coming Up
+          </div>
+        </div>
+        <!-- Google Business: In Progress -->
+        <div class="rounded-lg border border-blue-200 bg-blue-50 p-3 text-center">
+          <div class="w-9 h-9 rounded-full mx-auto flex items-center justify-center mb-2 bg-blue-100">
+            <svg class="w-[18px] h-[18px] text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" stroke-width="2"/><circle cx="12" cy="10" r="3" stroke-width="2"/></svg>
+          </div>
+          <p class="text-xs font-semibold text-slate-900 mb-0.5">Google Business</p>
+          <div class="inline-flex items-center gap-1 text-[10px] font-medium text-blue-700">
+            <svg class="w-3 h-3 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-6.219-8.56" stroke-width="2"/></svg>
+            In Progress
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- MILESTONES + TASK CHECKLIST (side by side) -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+    <!-- Milestones (narrow column) -->
+    <div class="lg:col-span-1">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm">
+        <div class="px-6 pt-5 pb-3">
+          <h3 class="text-base font-semibold flex items-center gap-2">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" stroke-width="2"/><line x1="4" y1="22" x2="4" y2="15" stroke-width="2"/></svg>
+            <span>Key Milestones</span>
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">Current stage: Sneak Peek Sent</p>
+        </div>
+        <div class="px-6 pb-5">
+          <div class="space-y-0">
+            <!-- Milestone items -->
+            <div class="flex gap-3">
+              <div class="flex flex-col items-center">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 border-2 bg-orange-500 border-orange-500 text-white">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div class="w-0.5 h-6 my-0.5 rounded-full bg-orange-500"></div>
+              </div>
+              <div class="pb-3">
+                <p class="text-sm font-medium leading-6 text-slate-900">Onboarding Call</p>
+                <p class="text-xs text-slate-500" id="ms1Date"></p>
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <div class="flex flex-col items-center">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 border-2 bg-orange-500 border-orange-500 text-white">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div class="w-0.5 h-6 my-0.5 rounded-full bg-orange-500"></div>
+              </div>
+              <div class="pb-3">
+                <p class="text-sm font-medium leading-6 text-slate-900">Site Map Approved</p>
+                <p class="text-xs text-slate-500" id="ms2Date"></p>
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <div class="flex flex-col items-center">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 border-2 bg-white border-slate-200 text-slate-500">
+                  <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="2"/></svg>
+                </div>
+                <div class="w-0.5 h-6 my-0.5 rounded-full bg-slate-200"></div>
+              </div>
+              <div class="pb-3"><p class="text-sm font-medium leading-6 text-slate-500">Sneak Peek Approved</p></div>
+            </div>
+            <div class="flex gap-3">
+              <div class="flex flex-col items-center">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 border-2 bg-white border-slate-200 text-slate-500">
+                  <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="2"/></svg>
+                </div>
+                <div class="w-0.5 h-6 my-0.5 rounded-full bg-slate-200"></div>
+              </div>
+              <div class="pb-3"><p class="text-sm font-medium leading-6 text-slate-500">Go-Live Approved</p></div>
+            </div>
+            <div class="flex gap-3">
+              <div class="flex flex-col items-center">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 border-2 bg-white border-slate-200 text-slate-500">
+                  <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="2"/></svg>
+                </div>
+                <div class="w-0.5 h-6 my-0.5 rounded-full bg-slate-200"></div>
+              </div>
+              <div class="pb-3"><p class="text-sm font-medium leading-6 text-slate-500">Website Live</p></div>
+            </div>
+            <div class="flex gap-3">
+              <div class="flex flex-col items-center">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 border-2 bg-white border-slate-200 text-slate-500">
+                  <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="2"/></svg>
+                </div>
+              </div>
+              <div class="pb-0"><p class="text-sm font-medium leading-6 text-slate-500">Fully Live</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Task Checklist (wide column) -->
+    <div class="lg:col-span-2">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm">
+        <div class="px-6 pt-5 pb-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-width="2"/></svg>
+              <span class="text-lg font-semibold">Deliverables</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-normal text-slate-500">3/10</span>
+              <div class="w-24 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-green-500 rounded-full" style="width: 30%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="px-6 pb-5 space-y-6">
+
+          <!-- Account Setup -->
+          <div>
+            <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-2 px-1">Account Setup</h3>
+            <div class="space-y-1.5">
+              <!-- Completed -->
+              <div class="rounded-lg bg-green-50/50">
+                <div class="flex items-start gap-3 px-4 py-3">
+                  <div class="shrink-0 mt-0.5 w-6 h-6 rounded-full flex items-center justify-center bg-green-500">
+                    <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                  <div class="flex-1">
+                    <span class="text-sm font-medium text-green-700">Complete business profile questionnaire</span>
+                    <p class="text-xs text-green-600 mt-0.5" id="task1Date"></p>
+                  </div>
+                </div>
+              </div>
+              <!-- Waiting on you -->
+              <div class="rounded-lg bg-amber-50/60 border border-amber-200">
+                <div class="flex items-start gap-3 px-4 py-3">
+                  <div class="shrink-0 mt-0.5 w-6 h-6 rounded-full flex items-center justify-center bg-amber-500">
+                    <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  </div>
+                  <div class="flex-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="text-sm font-medium">Connect Google Ads account</span>
+                      <span class="bg-amber-100 text-amber-700 border border-amber-300 text-[10px] font-semibold px-1.5 py-0 rounded">ACTION NEEDED</span>
+                      <span class="bg-red-50 text-red-600 border border-red-200 text-[10px] font-semibold px-1.5 py-0 rounded">HIGH PRIORITY</span>
+                    </div>
+                    <p class="text-xs text-amber-600 mt-0.5">We need access to your Google Ads account to set up your campaigns.</p>
+                    <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-1" id="task2Due"></p>
+                  </div>
+                </div>
+              </div>
+              <!-- Waiting on you -->
+              <div class="rounded-lg bg-amber-50/60 border border-amber-200">
+                <div class="flex items-start gap-3 px-4 py-3">
+                  <div class="shrink-0 mt-0.5 w-6 h-6 rounded-full flex items-center justify-center bg-amber-500">
+                    <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  </div>
+                  <div class="flex-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="text-sm font-medium">Upload logo and brand assets</span>
+                      <span class="bg-amber-100 text-amber-700 border border-amber-300 text-[10px] font-semibold px-1.5 py-0 rounded">ACTION NEEDED</span>
+                      <span class="bg-red-50 text-red-600 border border-red-200 text-[10px] font-semibold px-1.5 py-0 rounded">HIGH PRIORITY</span>
+                    </div>
+                    <p class="text-xs text-amber-600 mt-0.5">We need your logo, brand colors, and any photos you'd like us to use.</p>
+                    <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-1" id="task3Due"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Website -->
+          <div>
+            <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-2 px-1">Website</h3>
+            <div class="space-y-1.5">
+              <div class="rounded-lg bg-blue-50/50">
+                <div class="flex items-start gap-3 px-4 py-3">
+                  <div class="shrink-0 mt-0.5 w-6 h-6 rounded-full flex items-center justify-center bg-blue-500">
+                    <svg class="w-3.5 h-3.5 text-white animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>
+                  </div>
+                  <div class="flex-1">
+                    <span class="text-sm font-medium">Build landing pages</span>
+                    <p class="text-xs text-slate-500 mt-0.5">Our team is working on this</p>
+                    <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-1" id="task4Due"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Google Ads -->
+          <div>
+            <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-2 px-1">Google Ads</h3>
+            <div class="space-y-1.5">
+              <div class="rounded-lg">
+                <div class="flex items-start gap-3 px-4 py-3">
+                  <div class="shrink-0 mt-0.5 w-6 h-6 rounded-full flex items-center justify-center bg-slate-200">
+                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+                  </div>
+                  <div class="flex-1">
+                    <span class="text-sm font-medium text-slate-500">Set up conversion tracking</span>
+                    <p class="text-xs text-slate-500/70 mt-0.5">We'll get to this soon</p>
+                  </div>
+                </div>
+              </div>
+              <div class="rounded-lg">
+                <div class="flex items-start gap-3 px-4 py-3">
+                  <div class="shrink-0 mt-0.5 w-6 h-6 rounded-full flex items-center justify-center bg-slate-200">
+                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+                  </div>
+                  <div class="flex-1">
+                    <span class="text-sm font-medium text-slate-500">Create ad copy and creatives</span>
+                    <p class="text-xs text-slate-500/70 mt-0.5">We'll get to this soon</p>
+                  </div>
+                </div>
+              </div>
+              <div class="rounded-lg">
+                <div class="flex items-start gap-3 px-4 py-3">
+                  <div class="shrink-0 mt-0.5 w-6 h-6 rounded-full flex items-center justify-center bg-slate-200">
+                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+                  </div>
+                  <div class="flex-1">
+                    <span class="text-sm font-medium text-slate-500">Review and approve campaign draft</span>
+                    <p class="text-xs text-slate-500/70 mt-0.5">We'll get to this soon</p>
+                  </div>
+                </div>
+              </div>
+              <div class="rounded-lg">
+                <div class="flex items-start gap-3 px-4 py-3">
+                  <div class="shrink-0 mt-0.5 w-6 h-6 rounded-full flex items-center justify-center bg-slate-200">
+                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+                  </div>
+                  <div class="flex-1">
+                    <span class="text-sm font-medium text-slate-500">Launch campaigns</span>
+                    <p class="text-xs text-slate-500/70 mt-0.5">We'll get to this soon</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SEO -->
+          <div>
+            <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-2 px-1">SEO</h3>
+            <div class="space-y-1.5">
+              <div class="rounded-lg">
+                <div class="flex items-start gap-3 px-4 py-3">
+                  <div class="shrink-0 mt-0.5 w-6 h-6 rounded-full flex items-center justify-center bg-slate-200">
+                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+                  </div>
+                  <div class="flex-1">
+                    <span class="text-sm font-medium text-slate-500">SEO keyword research</span>
+                    <p class="text-xs text-slate-500/70 mt-0.5">We'll get to this soon</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Social Media -->
+          <div>
+            <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-2 px-1">Social Media</h3>
+            <div class="space-y-1.5">
+              <div class="rounded-lg bg-green-50/50">
+                <div class="flex items-start gap-3 px-4 py-3">
+                  <div class="shrink-0 mt-0.5 w-6 h-6 rounded-full flex items-center justify-center bg-green-500">
+                    <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                  <div class="flex-1">
+                    <span class="text-sm font-medium text-green-700">Social media profile setup</span>
+                    <p class="text-xs text-green-600 mt-0.5" id="task8Date"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Last updated footer -->
+  <div class="flex items-center justify-center gap-2 text-xs text-slate-500 pt-2 pb-8">
+    <span id="lastUpdated"></span>
+    <span class="text-slate-500/40">|</span>
+    <button class="inline-flex items-center gap-1 hover:text-slate-900 transition-colors">
+      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" stroke-width="2"/></svg>
+      Refresh
+    </button>
+  </div>
+
+</div>
+
+<script>
+// Generate dynamic dates relative to "now" so the preview always looks current
+const now = new Date();
+const fmt = (d, opts) => d.toLocaleDateString('en-US', opts);
+
+// Launch date = 18 days from now
+const launch = new Date(now); launch.setDate(launch.getDate() + 18);
+document.getElementById('launchDate').textContent = fmt(launch, { month: 'long', day: 'numeric', year: 'numeric' });
+document.getElementById('daysLeft').textContent = '18 days to go';
+
+// Milestones
+const ms1 = new Date(now); ms1.setDate(ms1.getDate() - 8);
+const ms2 = new Date(now); ms2.setDate(ms2.getDate() - 4);
+document.getElementById('ms1Date').textContent = fmt(ms1, { month: 'short', day: 'numeric' });
+document.getElementById('ms2Date').textContent = fmt(ms2, { month: 'short', day: 'numeric' });
+
+// Task dates
+const t1 = new Date(now); t1.setDate(t1.getDate() - 7);
+document.getElementById('task1Date').innerHTML = '\u{1F389} Done ' + fmt(t1, { month: 'short', day: 'numeric' });
+
+const t2 = new Date(now); t2.setDate(t2.getDate() + 3);
+document.getElementById('task2Due').innerHTML = '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke-width="2"/></svg> Due in 3 days';
+
+const t3 = new Date(now); t3.setDate(t3.getDate() + 5);
+document.getElementById('task3Due').innerHTML = '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke-width="2"/></svg> Due in 5 days';
+
+const t4 = new Date(now); t4.setDate(t4.getDate() + 7);
+document.getElementById('task4Due').innerHTML = '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke-width="2"/></svg> Due in 7 days';
+
+const t8 = new Date(now); t8.setDate(t8.getDate() - 5);
+document.getElementById('task8Date').innerHTML = '\u{1F389} Done ' + fmt(t8, { month: 'short', day: 'numeric' });
+
+// Last updated
+const updated = new Date(now); updated.setMinutes(updated.getMinutes() - 3);
+document.getElementById('lastUpdated').textContent = 'Updated ' + updated.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+</script>
+
+</body>
+</html>

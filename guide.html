@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Building the Onboarding Portal with Claude | Dieselmatic</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --orange: #f97316; --dark: #0f172a; --gray: #64748b; --light: #f8fafc; --border: #e2e8f0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', -apple-system, sans-serif; color: var(--dark); background: white; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+
+  .container { max-width: 720px; margin: 0 auto; padding: 0 1.5rem; }
+
+  /* Header */
+  header { padding: 4rem 0 3rem; border-bottom: 1px solid var(--border); }
+  header .eyebrow { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--orange); margin-bottom: 1rem; }
+  header h1 { font-size: 2.25rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; margin-bottom: 1rem; }
+  header .subtitle { font-size: 1.1rem; color: var(--gray); max-width: 580px; }
+  header .meta { display: flex; gap: 1.5rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  header .meta span { font-size: 0.8rem; color: var(--gray); }
+  header .meta strong { color: var(--dark); }
+
+  /* Sections */
+  section { padding: 3rem 0; border-bottom: 1px solid var(--border); }
+  section:last-of-type { border-bottom: none; }
+  .section-num { font-size: 0.7rem; font-weight: 700; color: var(--orange); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem; }
+  section h2 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
+  section .lead { font-size: 0.95rem; color: var(--gray); margin-bottom: 2rem; }
+  section p { font-size: 0.95rem; margin-bottom: 1rem; }
+
+  /* Prompt card */
+  .prompt-card {
+    background: var(--light); border: 1px solid var(--border); border-radius: 12px;
+    margin: 1.5rem 0; overflow: hidden;
+  }
+  .prompt-card .context {
+    padding: 1rem 1.25rem; font-size: 0.85rem; color: var(--gray); border-bottom: 1px solid var(--border);
+    font-style: italic;
+  }
+  .prompt-card .prompt {
+    padding: 1.25rem; background: #1e1e2e; color: #cdd6f4;
+    font-family: 'Menlo', 'Monaco', monospace; font-size: 0.82rem; line-height: 1.8;
+    white-space: pre-wrap; overflow-x: auto;
+  }
+  .prompt .nick { color: #a6e3a1; font-weight: 600; }
+  .prompt .nick::before { content: '> '; color: #585b70; }
+  .prompt .dim { color: #585b70; }
+  .prompt-card .result {
+    padding: 1rem 1.25rem; font-size: 0.85rem; color: var(--dark);
+    display: flex; gap: 0.5rem; align-items: flex-start;
+  }
+  .prompt-card .result .arrow { color: var(--orange); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+
+  /* Tool badge in prompt context */
+  .tool-tag {
+    display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.5rem;
+    border-radius: 4px; font-style: normal; margin-left: 0.25rem;
+  }
+  .tool-tag.chat { background: #ede9fe; color: #6d28d9; }
+  .tool-tag.code { background: #dbeafe; color: #1d4ed8; }
+
+  /* Thinking block */
+  .thinking {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border: 1px solid #fde68a; border-radius: 10px;
+    padding: 1.25rem; margin: 1.5rem 0; font-size: 0.9rem;
+  }
+  .thinking .label { font-size: 0.7rem; font-weight: 700; color: #92400e; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+  .thinking p { color: #78350f; margin-bottom: 0.5rem; }
+  .thinking p:last-child { margin-bottom: 0; }
+
+  /* Outcome box */
+  .outcome {
+    background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px;
+    padding: 1.25rem; margin: 1.5rem 0; font-size: 0.9rem;
+  }
+  .outcome .label { font-size: 0.7rem; font-weight: 700; color: #166534; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+  .outcome p { color: #14532d; margin-bottom: 0.5rem; }
+  .outcome p:last-child { margin-bottom: 0; }
+  .outcome ul { padding-left: 1.25rem; color: #14532d; font-size: 0.85rem; }
+  .outcome li { margin-bottom: 0.25rem; }
+
+  /* Preview link */
+  .preview-link {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--orange); color: white; padding: 0.75rem 1.5rem;
+    border-radius: 8px; font-weight: 600; font-size: 0.9rem;
+    text-decoration: none; margin: 1rem 0; transition: 0.2s;
+  }
+  .preview-link:hover { filter: brightness(1.1); }
+
+  /* Footer */
+  footer { padding: 3rem 0; text-align: center; color: var(--gray); font-size: 0.8rem; }
+
+  /* List styling */
+  ul, ol { padding-left: 1.25rem; margin-bottom: 1rem; }
+  li { margin-bottom: 0.35rem; font-size: 0.95rem; }
+
+  /* Discussion questions */
+  .questions { margin: 1.5rem 0; }
+  .questions h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.75rem; }
+  .question {
+    padding: 0.75rem 1rem; background: var(--light); border-radius: 8px;
+    margin-bottom: 0.5rem; font-size: 0.9rem; border-left: 3px solid var(--orange);
+  }
+
+  /* Part divider */
+  .part-divider {
+    text-align: center; padding: 2.5rem 0; border-bottom: 1px solid var(--border);
+  }
+  .part-divider .part-label {
+    font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em;
+    color: var(--orange); background: white; padding: 0 1rem; position: relative;
+  }
+  .part-divider .part-title {
+    font-size: 1.1rem; font-weight: 800; color: var(--dark); margin-top: 0.25rem;
+  }
+
+  /* Summary callout */
+  .summary-callout {
+    background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+    border: 1px solid #fed7aa; border-radius: 10px;
+    padding: 1.25rem; margin: 1.5rem 0; font-size: 0.9rem;
+  }
+  .summary-callout .label { font-size: 0.7rem; font-weight: 700; color: #9a3412; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+  .summary-callout p { color: #7c2d12; margin-bottom: 0.5rem; }
+  .summary-callout p:last-child { margin-bottom: 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+<header>
+  <div class="eyebrow">A Build Story</div>
+  <h1>How I Built the Partner Onboarding Portal with Claude</h1>
+  <p class="subtitle">From "show me how onboarding works" to a working portal &mdash; the full chain of prompts, thinking, and decisions. Each prompt took about 5 minutes to write. Claude did the rest.</p>
+  <div class="meta">
+    <span><strong>Nick Adams</strong> &mdash; CEO</span>
+    <span><strong>~5 min per prompt</strong></span>
+    <span><strong>March 15&ndash;16, 2026</strong></span>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PART I -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="part-divider">
+  <div class="part-label">Part I</div>
+  <div class="part-title">Research &amp; Discovery (Claude Chat)</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- CHAPTER 1: UNDERSTANDING ONBOARDING -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-num">Chapter 1</div>
+  <h2>Understanding How Onboarding Actually Works</h2>
+  <p class="lead">I started in Claude Chat (not Claude Code) &mdash; just asking questions. I wanted to understand our own onboarding process before building anything.</p>
+
+  <div class="prompt-card">
+    <div class="context">First message of the first chat. Claude had access to HubSpot, Slack, and Google Drive via MCP connectors. <span class="tool-tag chat">Claude Chat</span></div>
+    <div class="prompt"><span class="nick">Show me how Dieselmatic's onboarding works according to HubSpot</span></div>
+    <div class="result">
+      <span class="arrow">&rarr;</span>
+      <span>Claude queried HubSpot and mapped the full pipeline structure: <strong>Onboarding Main</strong> (75 master tickets, one per client, tracking overall journey) and <strong>Onboarding Sub</strong> (882 individual task tickets tracking every deliverable). ~12 sub-tasks per client on average. It identified that ~22 clients were mid-onboarding and most of the cluster was in a mid-build stage.</span>
+    </div>
+  </div>
+
+  <div class="thinking">
+    <div class="label">What I was thinking</div>
+    <p>I didn't start with "build me a portal." I started with "show me what we have." I knew HubSpot had onboarding data but I didn't know the exact structure. I wanted Claude to map it before I made any product decisions.</p>
+  </div>
+
+  <p>Then I pulled on a thread:</p>
+
+  <div class="prompt-card">
+    <div class="context">Follow-up question after seeing the pipeline structure. <span class="tool-tag chat">Claude Chat</span></div>
+    <div class="prompt"><span class="nick">Is there a form or something that the Account Manager fills out when they do the onboarding call? Where do they record all the information? Is there a script for onboarding that they follow?</span></div>
+    <div class="result">
+      <span class="arrow">&rarr;</span>
+      <span>Claude discovered there's <strong>no dedicated form or call script</strong> captured in HubSpot. The process is checklist-and-notes-based &mdash; two templated notes auto-injected by automation (pre-call and post-call). The actual intake information wasn't in HubSpot.</span>
+    </div>
+  </div>
+
+  <p>So where was it?</p>
+
+  <div class="prompt-card">
+    <div class="context">I knew the data had to live somewhere. <span class="tool-tag chat">Claude Chat</span></div>
+    <div class="prompt"><span class="nick">Yes, look for clues in Slack and Google Drive too. It's gotta be somewhere.</span></div>
+    <div class="result">
+      <span class="arrow">&rarr;</span>
+      <span>Claude hit all three sources at once. Found a 16-page <strong>"Partner Profile Template"</strong> Google Doc used during onboarding calls, plus a "Partner Database Board" in Monday.com. The data chain was: <em>Onboarding Call &rarr; Google Doc &rarr; Board tool &rarr; Whimsical &rarr; Build teams</em>. None of it landed in HubSpot.</span>
+    </div>
+  </div>
+
+  <p>But I knew we'd migrated from Salesforce to HubSpot in 2025, so those old docs might not reflect current process:</p>
+
+  <div class="prompt-card">
+    <div class="context">Pushing for the real current state. <span class="tool-tag chat">Claude Chat</span></div>
+    <div class="prompt"><span class="nick">You don't have any recent examples though. We changed from Salesforce to HubSpot in 2025. Are there any example documents from late 2025 or early 2026?</span></div>
+    <div class="result">
+      <span class="arrow">&rarr;</span>
+      <span>No recent docs existed &mdash; because the process had moved to HubSpot. Claude checked a real Company record (Freedom Diesel Mobile) and found <strong>50+ custom fields</strong> stuffed with onboarding data: origin story, services, brand colors, target radius, GBP status, domain info, everything. The old Google Doc had been replaced by custom properties on the Company object.</span>
+    </div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="context">I wanted to see real data to understand the quality. <span class="tool-tag chat">Claude Chat</span></div>
+    <div class="prompt"><span class="nick">Give me all of the company information from the most recently completed onboarding so I can see what the data looks like</span></div>
+    <div class="result">
+      <span class="arrow">&rarr;</span>
+      <span>Claude pulled the full HWorks Diesel/Moto record &mdash; launched March 13, 2026, Turbo plan. Every field was filled: legal name, 3 bays, 2 techs, services list, target radius (75&ndash;100 miles), max ads budget ($1,500/mo), brand preferences (white/grey/neutral, simple/modern font), domain registrar (SquareSpace), sneak peek URL, Whimsical site map link, Notion content link. It was comprehensive.</span>
+    </div>
+  </div>
+
+  <div class="thinking">
+    <div class="label">What I was thinking</div>
+    <p>This whole research phase was about 4 prompts and maybe 15 minutes. But it was the foundation for everything that followed. I now understood: the data is in HubSpot, it's rich, the pipeline structure is clear, and nobody on the team has visibility into where a client is unless they go dig through HubSpot themselves.</p>
+    <p>That's the problem. The data exists. The partners just can't see it.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- CHAPTER 2: THE AUDIT -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-num">Chapter 2</div>
+  <h2>The Onboarding Audit Prompt</h2>
+  <p class="lead">Before building anything, I wanted a rigorous analysis of the whole process. I wrote a structured prompt using the Role / Task / Context / Reasoning / Stop Conditions / Output framework.</p>
+
+  <div class="prompt-card">
+    <div class="context">This was a long, structured prompt. I'm including the key sections &mdash; the full thing was ~500 words with detailed context about our business. <span class="tool-tag chat">Claude Chat</span></div>
+    <div class="prompt"><span class="nick">Write a prompt that follows the structure of the attached screenshot but is an auditor for the Dieselmatic onboarding process. It should research and use cutting edge best practices from the top marketing agencies in verticals doing $10M ARR and more.</span>
+
+<span class="dim">// Claude generated a comprehensive audit prompt. I then ran it:</span>
+
+<span class="nick">Use this prompt to analyze Dieselmatic's onboarding</span></div>
+    <div class="result">
+      <span class="arrow">&rarr;</span>
+      <span>Claude pulled real data across HubSpot and Slack, then produced a comprehensive audit document covering: current state assessment, benchmarks from $10M+ agencies, analysis across 5 dimensions (call structure, data capture, automation, client experience, handoff quality), prioritized recommendations, 3 HubSpot automation workflows, and a proposed "Launch Readiness Score" concept.</span>
+    </div>
+  </div>
+
+  <div class="summary-callout">
+    <div class="label">The audit's #1 finding</div>
+    <p><strong>Implement a Launch Readiness Score as a hard gate.</strong> Build teams can currently start work on incomplete client data. That's where the compounding problem starts &mdash; bad data &rarr; weak builds &rarr; slow results &rarr; churn. A 15-point pass/fail checklist prevents the worst failure mode.</p>
+  </div>
+
+  <div class="thinking">
+    <div class="label">What I was thinking</div>
+    <p>I used a structured prompt framework (Role/Task/Context/Reasoning/Stop Conditions/Output) because I wanted a specific deliverable, not a conversation. The "Stop Conditions" section is key &mdash; it tells Claude "don't stop until you've covered all of these." Without that, you get a surface-level answer.</p>
+    <p>The audit gave me confidence that a partner-facing portal wasn't just a nice idea &mdash; it directly addressed the #1 churn driver (clients not knowing what's happening).</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- CHAPTER 3: THE BRAIN DUMP -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-num">Chapter 3</div>
+  <h2>The Brain Dump &mdash; Five Ideas in One Prompt</h2>
+  <p class="lead">The audit unlocked a chain reaction of ideas. I didn't filter them. I just talked.</p>
+
+  <div class="prompt-card">
+    <div class="context">This was me thinking out loud. Stream of consciousness, not a structured prompt. I dictated most of it. <span class="tool-tag chat">Claude Chat</span></div>
+    <div class="prompt"><span class="nick">I have so many thoughts and ideas for this. I need help doing them all.</span>
+
+<span class="nick">Okay. So the first thought that I have is I want you to create a PRD that will be a new page in our Dieselmatic app that integrates with HubSpot and shows our customers where they are at in the onboarding experience.</span>
+
+<span class="nick">The next idea is to actually write out all of the communication cadences you described that get sent to the customer during onboarding.</span>
+
+<span class="nick">The next idea is to create an automated personalized presentation that the AM walks the new partner through during onboarding to really get a WOW factor experience for them and standardize the process. Include examples of expectation setting as well.</span>
+
+<span class="dim">// Then I went deep on the ROI calculator concept:</span>
+
+<span class="nick">For example, we should be showing customers during onboarding that if they spend $1000 a month on Google Ads and the cost per click is five dollars and the conversion rate is 10% then it costs them $50 to get a lead and then if 50% of those leads turn into paying customers it costs them $100 to get a new customer...</span>
+
+<span class="dim">// Then Google Ads automation:</span>
+
+<span class="nick">For Google Ads, our PPC team should be working on an automation script that runs in HubSpot immediately after the onboarding call is complete. That script should automatically create all the campaign types we need, allocate budget, create ads, etc.</span>
+
+<span class="dim">// Then a phase 1/phase 2 launch concept:</span>
+
+<span class="nick">...maybe even automatically generate some style examples on the onboarding call for the partner with a Claude Skill or something... Then if we can get the website close to how they want it, we can have like a phase 1 launch without their photos (because it always takes a bit for the photographer to schedule time) which means we can launch their ads within like a week or two...</span></div>
+    <div class="result">
+      <span class="arrow">&rarr;</span>
+      <span>Claude organized all of this into <strong>5 workstreams</strong> with full specs: (1) Portal PRD with data architecture and component breakdown, (2) 11 paste-ready email cadences for HubSpot, (3) Onboarding presentation with ROI calculator, (4) Google Ads auto-creation workflow, (5) Webflow style preview system with 4 pre-built templates. Plus a 14-week sprint plan sequencing all five.</span>
+    </div>
+  </div>
+
+  <div class="thinking">
+    <div class="label">What I was thinking</div>
+    <p>I literally dictated this. It's not a polished prompt &mdash; it's me brain-dumping after reading the audit. The key insight was the Phase 1/Phase 2 launch concept: decouple the website from the photography timeline and you cut time-to-first-lead from ~30 days to 12&ndash;16 days. That alone attacks the churn driver harder than anything else.</p>
+    <p>But the portal (Workstream 1) was the thing I wanted to build first. It was self-contained, high-impact, and I could build it with Claude Code that same day.</p>
+  </div>
+
+  <div class="outcome">
+    <div class="label">What came out of the brain dump</div>
+    <p>A full PRD for the onboarding portal, including:</p>
+    <ul>
+      <li>Data architecture mapping to existing HubSpot objects</li>
+      <li>Component breakdown (header, phase tracker, task checklist, action items)</li>
+      <li>API payload structure</li>
+      <li>The "Waiting on You" concept &mdash; shifting bottleneck visibility to the partner</li>
+      <li>Integration points with all 5 workstreams</li>
+    </ul>
+    <p>This PRD became the input for the actual build.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PART II -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="part-divider">
+  <div class="part-label">Part II</div>
+  <div class="part-title">Building the Portal (Claude Code)</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- CHAPTER 4: KICKING OFF THE BUILD -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-num">Chapter 4</div>
+  <h2>From PRD to Code</h2>
+  <p class="lead">I moved from Claude Chat to Claude Code &mdash; the AI agent that runs in my terminal, reads the codebase, and writes actual code. I gave it the PRD and the Superpowers skills.</p>
+
+  <div class="prompt-card">
+    <div class="context">First message in Claude Code. Superpowers skills give it structured workflows for planning, brainstorming, and code review. <span class="tool-tag code">Claude Code</span></div>
+    <div class="prompt"><span class="nick">Install superpowers. Use superpowers skills to build this:</span>
+
+<span class="dim">// I pasted the portal PRD from the Chat session:</span>
+<span class="dim">// - Header with company name, AM info, launch date</span>
+<span class="dim">// - Phase tracker (Getting Started → Building → Review → Live)</span>
+<span class="dim">// - Task checklist pulled from HubSpot tickets</span>
+<span class="dim">// - Action items when we need something from the partner</span>
+<span class="dim">// - Inertia.js + React + Shadcn in existing Laravel 12 app</span></div>
+    <div class="result">
+      <span class="arrow">&rarr;</span>
+      <span>Claude used the <strong>writing-plans</strong> skill to create a structured implementation plan: 3 chunks, 18 tasks, dependencies mapped. It identified the risk of running Vite alongside existing Mix/Webpack and planned for coexistence. Then it started building.</span>
+    </div>
+  </div>
+
+  <p>Claude asked about the frontend approach. I pushed for modern:</p>
+
+  <div class="prompt-card">
+    <div class="context">Claude had started with a Blade approach. I wanted something better. <span class="tool-tag code">Claude Code</span></div>
+    <div class="prompt"><span class="nick">The frontend isn't very nice. I'd prefer to use something modern like Shadcn.</span></div>
+    <div class="result">
+      <span class="arrow">&rarr;</span>
+      <span>Claude presented two options: (A) Inertia.js + React + Shadcn as a migration starting point, or (B) Livewire + Blade. I chose A. It set up Vite 8 alongside Laravel Mix &mdash; separate output directories so both stacks coexist. Nothing existing breaks.</span>
+    </div>
+  </div>
+
+  <div class="thinking">
+    <div class="label">What I was thinking</div>
+    <p>This wasn't just about one page looking nice. Inertia.js + React is a migration foundation. Future pages can be built in React without touching old Blade code. The onboarding portal is the first page on the new stack.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- CHAPTER 5: HONEST FEEDBACK -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-num">Chapter 5</div>
+  <h2>"The Results Are Pretty Lacklustre"</h2>
+  <p class="lead">The first version loaded in the browser. It was functional but underwhelming.</p>
+
+  <div class="prompt-card">
+    <div class="context">After seeing the first version in the browser. I was honest. <span class="tool-tag code">Claude Code</span></div>
+    <div class="prompt"><span class="nick">The results are pretty lacklustre. There is missing data and the design is mediocre. Make sure you use the design and UI skills in superpowers to review the build.</span>
+
+<span class="nick">Also, plans are separated by Account Manager only for Turbo and Enterprise plans. For other lower tier plans they just get general AM support.</span></div>
+    <div class="result">
+      <span class="arrow">&rarr;</span>
+      <span>This kicked off a design review using Superpowers skills, plus an important business rule: the <code>hasDedicatedAM()</code> function that only shows a personal AM card for Turbo/Enterprise. Foundation and Grow see "Your Dieselmatic Team" with general support.</span>
+    </div>
+  </div>
+
+  <div class="thinking">
+    <div class="label">What I was thinking</div>
+    <p>Being direct about quality is one of the most important patterns. "Pretty lacklustre" got a much better second pass than "looks good, now add features" would have. Also, Claude couldn't know our business rules about AM tiers &mdash; I had to teach it. Every piece of domain knowledge you share makes the output more accurate.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- CHAPTER 6: HUBSPOT DISCOVERY -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-num">Chapter 6</div>
+  <h2>Discovering Hidden HubSpot Data</h2>
+  <p class="lead">The research I'd done in Chat told me HubSpot had rich data. I asked Claude Code to find it.</p>
+
+  <div class="prompt-card">
+    <div class="context">I knew from the Chat research that there were 50+ Company fields and 882 sub-tickets. <span class="tool-tag code">Claude Code</span></div>
+    <div class="prompt"><span class="nick">It's looking better but it would be cool if we could provide even more detailed information to make it feel really valuable to the customer. There are a lot of HubSpot subtickets, right? Consider if any of those are valuable to show here.</span></div>
+    <div class="result">
+      <span class="arrow">&rarr;</span>
+      <span>Claude queried the HubSpot API directly and found <strong>500+ ticket properties</strong>. Among them: <code>sneak_peak_url</code>, <code>target_launch_date</code>, <code>gad_s_status</code>, <code>gbp_status</code>, <code>seo__c</code>, <code>website__c</code>, <code>primary_domain</code>, and 6 milestone date fields. It mapped all 11 pipeline stages to 4 customer-facing phases.</span>
+    </div>
+  </div>
+
+  <div class="outcome">
+    <div class="label">What we gained</div>
+    <ul>
+      <li><strong>Sneak Peek URL</strong> &mdash; a "Preview Your Website" button at the exact right moment</li>
+      <li><strong>Target launch date</strong> &mdash; real countdown, not a guess</li>
+      <li><strong>Service statuses</strong> &mdash; Website, Google Ads, SEO, GBP as individual cards</li>
+      <li><strong>Milestone dates</strong> &mdash; timeline of actual progress from HubSpot stage history</li>
+    </ul>
+  </div>
+
+  <div class="thinking">
+    <div class="label">What I was thinking</div>
+    <p>Instead of telling Claude which properties to use, I said "consider if any of those are valuable." The open-ended prompt let it explore the API and recommend what matters. This is one of the most powerful patterns: let the AI discover what's available instead of prescribing what to use.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- CHAPTER 7: SLACK RESEARCH -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-num">Chapter 7</div>
+  <h2>Searching Slack to Anticipate the Team</h2>
+  <p class="lead">This was the turning point. Before redesigning, I wanted Claude to understand how every team thinks about partner onboarding &mdash; so the design would be informed by their experience, not just my opinion.</p>
+
+  <div class="prompt-card">
+    <div class="context">I gave Claude the full context of a recent DM with Jack (Director of Product) about his concerns with a feature PR that bypassed product process. <span class="tool-tag code">Claude Code</span></div>
+    <div class="prompt"><span class="nick">I want you to go through Slack and gather everything you would need to make informed guesses on what the team might say about this.</span>
+
+<span class="nick">Specifically the account management team, but also look at the ppc, seo, web dev, and content teams. Think about specific people as well, like our Director of Product (Jack) and my recent DM convo with him about feature builds like this.</span>
+
+<span class="dim">// I included the full Jack DM conversation about:</span>
+<span class="dim">// - Scope creep concerns</span>
+<span class="dim">// - "Be careful not to build things just because you can"</span>
+<span class="dim">// - Product strategy alignment</span>
+<span class="dim">// - Testing and review requirements</span>
+
+<span class="nick">Once you have all of that compiled, then use it to implement a redesign.</span></div>
+    <div class="result">
+      <span class="arrow">&rarr;</span>
+      <span>Claude searched 9+ Slack channels and DMs: #onboarding, #account-management, #product, #ppc-team, #seo-team, #webdesign, #content, #leadership. Built a knowledge base of team perspectives before writing a single line of redesign code.</span>
+    </div>
+  </div>
+
+  <div class="thinking">
+    <div class="label">What I was thinking</div>
+    <p>Jack's feedback on the booking tool PR was fresh in my mind. He said "be careful not to build things just because you can" and asked about alignment with product strategy. Valid points. I wanted to preempt those concerns by showing this feature was informed by real team data, not just a weekend side project.</p>
+    <p>I also wanted Claude to understand the <em>tone</em> each team uses with partners. Danielle is careful with language. JC thinks in terms of partner experience. PPC and SEO have opinions about when their services should be visible. All of this matters for design decisions.</p>
+  </div>
+
+  <div class="outcome">
+    <div class="label">Key insights from Slack</div>
+    <ul>
+      <li><strong>JC (Sales/AM):</strong> Proposed "The Diesel Door" orientation concept. Partners should see what they're GETTING, not just a task tracker.</li>
+      <li><strong>Danielle (AM Lead):</strong> "Waiting on you" needs careful wording &mdash; don't make partners feel accused.</li>
+      <li><strong>Jack (Product):</strong> Cares about strategy alignment and validation. "A dashboard alone won't fix the communication problem."</li>
+      <li><strong>PPC team:</strong> "Don't show 'Not Started' for Google Ads during onboarding" &mdash; PPC can't start until the website is ready.</li>
+      <li><strong>SEO (Steve):</strong> "Not Started" is misleading when foundation work is already happening.</li>
+      <li><strong>Ops (Jenelle):</strong> Due dates are auto-generated (creation + 2 days) &mdash; showing raw dates could mislead partners.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- CHAPTER 8: THE REDESIGN -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-num">Chapter 8</div>
+  <h2>The Team-Informed Redesign</h2>
+  <p class="lead">Every design decision traced back to a Slack conversation. Here's what changed and why.</p>
+
+  <p><strong>"Action Required" &rarr; "Here's how you can help"</strong><br>
+  Danielle's approach to partner communication. Warm amber tones instead of alarming red. Partners feel supported, not nagged.</p>
+
+  <p><strong>"Not Started" &rarr; hidden in Phase 1, "Coming Up" in Phase 2+</strong><br>
+  PPC and SEO teams both said showing "Not Started" early creates unnecessary pressure. So we hide those services in Phase 1 and show them as "Coming Up" once relevant.</p>
+
+  <p><strong>Phase tracker with educational descriptions</strong><br>
+  JC's "Diesel Door" concept. Each phase explains what's happening, not just a label. Partners understand the journey.</p>
+
+  <p><strong>Tier-appropriate Account Manager</strong><br>
+  Turbo/Enterprise see their dedicated AM with photo, email, phone, calendar. Foundation/Grow see "Your Dieselmatic Team" with general support. Avoids promising a relationship we don't offer on those tiers.</p>
+
+  <p><strong>"What You're Getting" service cards</strong><br>
+  JC's insight: show VALUE, not just tasks. Each card shows Website, Google Ads, SEO, GBP with their real HubSpot status.</p>
+
+  <p><strong>Sneak Peek CTA</strong><br>
+  The <code>sneak_peak_url</code> existed in HubSpot but was never surfaced to partners. This is the single highest-excitement moment in onboarding. We made it prominent.</p>
+
+  <a href="onboarding-portal-preview.html" class="preview-link">
+    See the Portal Preview &rarr;
+  </a>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PART III -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="part-divider">
+  <div class="part-label">Part III</div>
+  <div class="part-title">Reflections</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- CHAPTER 9: PATTERNS -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-num">Chapter 9</div>
+  <h2>Patterns That Worked</h2>
+  <p class="lead">What I'd do again on any AI-assisted build.</p>
+
+  <p><strong>1. Research before building.</strong> The first 4 prompts in Claude Chat were just questions &mdash; no code, no PRD. "Show me how onboarding works" &rarr; "Where does the data live?" &rarr; "Show me a real example." That foundation made everything downstream better.</p>
+
+  <p><strong>2. Use structured prompts for analysis, stream-of-consciousness for ideas.</strong> The audit prompt used Role/Task/Context/Reasoning/Stop Conditions &mdash; because I wanted a specific deliverable. The brain dump was just me talking. Both approaches have their place.</p>
+
+  <p><strong>3. Be honest about quality.</strong> "The results are pretty lacklustre" got a much better second pass than polite encouragement would have.</p>
+
+  <p><strong>4. Let the AI discover data.</strong> Instead of telling Claude which HubSpot properties to use, I said "consider if any of those are valuable." It found 25+ properties I didn't know existed.</p>
+
+  <p><strong>5. Give it real team context.</strong> Sharing Jack's DM and asking Claude to search Slack fundamentally changed the design. Features driven by team insights are defensible features.</p>
+
+  <p><strong>6. Chain tools together.</strong> Claude Chat for research and thinking &rarr; Claude Code for building. Chat has the MCP connectors for exploration. Code has the filesystem access for implementation. Use each where it's strongest.</p>
+
+  <p><strong>7. Build preview mode early.</strong> The <code>?preview=true</code> parameter saved hours. We could iterate on design in the browser without needing live HubSpot data.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- CHAPTER 10: THE TOOLS -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-num">Chapter 10</div>
+  <h2>What Made This Possible</h2>
+  <p class="lead">The toolchain that connected research to working code.</p>
+
+  <p><strong>Claude Chat</strong> &mdash; Conversational AI with MCP connectors to HubSpot, Slack, Google Drive. Used for research, audit, and PRD generation. This is where the thinking happened.</p>
+
+  <p><strong>Claude Code</strong> &mdash; AI agent running in the terminal. Reads the codebase, writes code, runs commands. This is where the building happened.</p>
+
+  <p><strong>Superpowers Skills</strong> &mdash; Custom skills that give Claude structured workflows. <code>writing-plans</code> forces it to plan before coding. <code>brainstorming</code> explores intent before building. <code>verification-before-completion</code> proves things work before claiming they do.</p>
+
+  <p><strong>MCP Connectors</strong> &mdash; HubSpot MCP (query CRM data), Slack MCP (search channels/DMs), Google Drive MCP (search docs). These let Claude pull real data instead of working from assumptions.</p>
+
+  <p><strong>Preview Mode</strong> &mdash; A <code>?preview=true</code> query param that returns mock data so we could iterate on design without API dependencies.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- CHAPTER 11: DISCUSSION -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+  <div class="section-num">Chapter 11</div>
+  <h2>Let's Talk About It</h2>
+  <p class="lead">This is a proof of concept on a feature branch. Here are the questions I'd like the team's input on.</p>
+
+  <div class="questions">
+    <h3>For Product (Jack):</h3>
+    <div class="question">Does this align with the product roadmap? Should we run partner interviews before iterating?</div>
+    <div class="question">How does this fit with the support model being built?</div>
+    <div class="question">What would need to be true before this merges to main?</div>
+  </div>
+
+  <div class="questions">
+    <h3>For AMs (Danielle, JC, Team):</h3>
+    <div class="question">Would this reduce "where's my website?" calls?</div>
+    <div class="question">Are the task names and descriptions partner-friendly enough?</div>
+    <div class="question">Should AMs be able to customize what partners see?</div>
+  </div>
+
+  <div class="questions">
+    <h3>For Ops (Jenelle, Iryna):</h3>
+    <div class="question">Is the HubSpot data reliable enough to surface to partners?</div>
+    <div class="question">What happens when tickets are miscategorized or stages are skipped?</div>
+  </div>
+
+  <div class="questions">
+    <h3>For Engineering (Tomasz):</h3>
+    <div class="question">Inertia.js + React as a migration foundation &mdash; does this direction make sense?</div>
+    <div class="question">Security review of HubSpot API key handling?</div>
+  </div>
+
+  <div class="questions">
+    <h3>For Everyone:</h3>
+    <div class="question">What's missing? What would you add for your team's workflow?</div>
+    <div class="question">Would you use Claude (Chat or Code) for your own work? What would you build?</div>
+    <div class="question">Remember &mdash; the portal is just Workstream 1. The audit also produced specs for communication cadences, an ROI calculator presentation, Google Ads automation, and Webflow style previews. What should we build next?</div>
+  </div>
+</section>
+</div>
+
+<footer>
+  <div class="container">
+    <p>Built with Claude Chat + Claude Code + Superpowers Skills &mdash; March 2026</p>
+    <p style="margin-top: 0.5rem;"><a href="onboarding-portal-preview.html" style="color: var(--orange); text-decoration: none; font-weight: 600;">View the Portal Preview &rarr;</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
